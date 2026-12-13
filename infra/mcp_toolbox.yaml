@@ -1,0 +1,37 @@
+# Planned extension: MCP Toolbox for Databases configuration for read-only BigQuery access.
+# See: https://googleapis.github.io/genai-toolbox/
+sources:
+  cloud_bill_bq:
+    kind: bigquery
+    project: ${PROJECT_ID}
+    location: ${REGION}
+
+tools:
+  get_top_leaks_bq:
+    kind: bigquery-sql
+    source: cloud_bill_bq
+    description: Fetch top detected billing leaks ordered by monthly USD descending.
+    statement: |
+      SELECT resource_id, leak_type, monthly_usd, service, reason
+      FROM `${PROJECT_ID}.${DATASET}.leaks`
+      ORDER BY monthly_usd DESC
+      LIMIT 20;
+
+  get_forecast_bq:
+    kind: bigquery-sql
+    source: cloud_bill_bq
+    description: Fetch 30-day ARIMA_PLUS forecast totals per service.
+    statement: |
+      SELECT
+        service,
+        ROUND(SUM(predicted_cost_usd), 2) AS next_30d_usd,
+        MIN(forecast_date) AS start_date,
+        MAX(forecast_date) AS end_date
+      FROM `${PROJECT_ID}.${DATASET}.forecast_30d`
+      GROUP BY service
+      ORDER BY next_30d_usd DESC;
+
+toolsets:
+  bill_detective_readonly:
+    - get_top_leaks_bq
+    - get_forecast_bq
