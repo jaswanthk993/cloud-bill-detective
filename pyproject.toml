@@ -1,0 +1,10 @@
+[project]
+name = "cloud-bill-detective"
+version = "0.1.0"
+description = "Read-only GCP FinOps detective with planted-leak scoring, BQML forecasting, and Google ADK agents."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
